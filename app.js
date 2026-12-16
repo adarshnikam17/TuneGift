@@ -2309,7 +2309,6 @@ function createMusicPlayer() {
         if (id) {
 
             youtubeTracks.push({
-
                 id,
                 url,
                 originalIndex: index
@@ -2322,11 +2321,15 @@ function createMusicPlayer() {
         }
     });
 
-    // Direct audio player
+    // ==========================================
+    // DIRECT AUDIO PLAYER
+    // ==========================================
 
     createAudioPlayer(container);
 
-    // YouTube player
+    // ==========================================
+    // YOUTUBE PLAYER
+    // ==========================================
 
     if (youtubeTracks.length > 0) {
 
@@ -2383,6 +2386,10 @@ function createMusicPlayer() {
         $("playPauseBtn").onclick = togglePlayPause;
     }
 
+    // ==========================================
+    // PLAYLIST HEADING
+    // ==========================================
+
     const otherTracks = tracks.filter(
         url => parse(url) !== "Audio"
     );
@@ -2399,6 +2406,10 @@ function createMusicPlayer() {
         container.appendChild(heading);
     }
 
+    // ==========================================
+    // DISPLAY ALL SONGS
+    // ==========================================
+
     tracks.forEach((url, index) => {
 
         if (parse(url) === "Audio") return;
@@ -2410,6 +2421,10 @@ function createMusicPlayer() {
         row.className = "song-row";
 
         row.id = "song-" + index;
+
+        // ==========================================
+        // YOUTUBE SONGS
+        // ==========================================
 
         if (videoID) {
 
@@ -2432,11 +2447,13 @@ function createMusicPlayer() {
 
             thumbnail.loading = "lazy";
 
-            const info = document.createElement("div");
+            const info =
+                document.createElement("div");
 
             info.className = "song-info";
 
-            const title = document.createElement("div");
+            const title =
+                document.createElement("div");
 
             title.className = "song-name";
 
@@ -2465,7 +2482,6 @@ function createMusicPlayer() {
                 playSong(position);
 
                 $("musicPlayer").scrollIntoView({
-
                     behavior: "smooth",
                     block: "nearest"
                 });
@@ -2488,9 +2504,144 @@ function createMusicPlayer() {
 
             row.append(button, external);
 
-        } else {
+        }
 
-            const link = document.createElement("a");
+        // ==========================================
+        // SPOTIFY EMBEDDED PLAYER
+        // ==========================================
+
+        else if (parse(url)?.startsWith("Spotify")) {
+
+            const spotifyURL = new URL(url);
+
+            const parts = spotifyURL.pathname
+                .split("/")
+                .filter(Boolean);
+
+            const type = parts.at(-2);
+
+            const id = parts.at(-1);
+
+            const spotifyContainer =
+                document.createElement("div");
+
+            spotifyContainer.style.width = "100%";
+
+            spotifyContainer.style.minWidth = "0";
+
+            spotifyContainer.style.display = "flex";
+
+            spotifyContainer.style.flexDirection = "column";
+
+            spotifyContainer.style.gap = "10px";
+
+            // Spotify Header
+
+            const spotifyHeader =
+                document.createElement("div");
+
+            spotifyHeader.style.display = "flex";
+
+            spotifyHeader.style.alignItems = "center";
+
+            spotifyHeader.style.justifyContent =
+                "space-between";
+
+            // Spotify Title
+
+            const spotifyTitle =
+                document.createElement("span");
+
+            spotifyTitle.textContent =
+                "♫ Spotify • " + (index + 1);
+
+            spotifyTitle.style.fontWeight = "bold";
+
+            spotifyTitle.style.fontSize = "14px";
+
+            spotifyTitle.style.color = "#16883e";
+
+            // Open Spotify Button
+
+            const openSpotify =
+                document.createElement("a");
+
+            openSpotify.href = url;
+
+            openSpotify.target = "_blank";
+
+            openSpotify.rel = "noopener noreferrer";
+
+            openSpotify.textContent = "Open Spotify ↗";
+
+            openSpotify.style.fontSize = "12px";
+
+            openSpotify.style.padding = "5px";
+
+            openSpotify.style.color = "#16883e";
+
+            spotifyHeader.append(
+                spotifyTitle,
+                openSpotify
+            );
+
+            // Spotify Music Player
+
+            const iframe =
+                document.createElement("iframe");
+
+            iframe.src =
+                "https://open.spotify.com/embed/" +
+                type +
+                "/" +
+                id +
+                "?utm_source=generator&theme=0";
+
+            iframe.title =
+                "Spotify Player " + (index + 1);
+
+            iframe.width = "100%";
+
+            iframe.height =
+                type === "track" ? "152" : "352";
+
+            iframe.style.border = "none";
+
+            iframe.style.borderRadius = "15px";
+
+            iframe.style.display = "block";
+
+            iframe.allow =
+                "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+
+            iframe.allowFullscreen = true;
+
+            iframe.loading = "lazy";
+
+            spotifyContainer.append(
+                spotifyHeader,
+                iframe
+            );
+
+            row.style.padding = "12px";
+
+            row.style.background =
+                "rgba(255,255,255,0.65)";
+
+            row.style.borderRadius = "20px";
+
+            row.appendChild(spotifyContainer);
+
+        }
+
+        // ==========================================
+        // OTHER PLAYLIST LINKS
+        // ==========================================
+
+        else {
+
+            const link =
+                document.createElement("a");
 
             link.href = url;
 
@@ -2511,6 +2662,10 @@ function createMusicPlayer() {
         container.appendChild(row);
     });
 
+    // ==========================================
+    // INITIALIZE YOUTUBE API
+    // ==========================================
+
     if (youtubeTracks.length > 0) {
 
         updatePlayerUI();
@@ -2518,7 +2673,6 @@ function createMusicPlayer() {
         loadYouTubeAPI();
     }
 }
-
 // ==========================================
 // GIFT VIEW
 // ==========================================
